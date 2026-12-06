@@ -3,12 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교육공무직 연차 계산기</title>
-<meta http-equiv="refresh" content="0; url=calc.html">
-<script>location.replace('calc.html' + (location.hash || ''));</script>
+<title>학교 업무 도구함</title>
+<meta name="description" content="교육공무직·학교 행정 업무에 쓰는 계산기와 도구 모음">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<style>
+:root{--bg:#f4f6f3;--paper:#fff;--ink:#1f2a24;--sub:#5b6b62;--line:#dfe5df;--main:#2f6f4f;--main2:#e6f1ea;--warm:#c9822b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.6}
+a{color:inherit}
+header{background:var(--main);color:#fff;padding:44px 20px 64px}
+.in{max-width:1040px;margin:0 auto}
+header h1{margin:0;font-size:30px;letter-spacing:-.5px}
+header p{margin:8px 0 0;opacity:.9;font-size:16px}
+.bar{max-width:1040px;margin:-30px auto 0;padding:0 20px}
+.search{display:flex;gap:10px;background:var(--paper);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.08);align-items:center;flex-wrap:wrap}
+.search input{flex:1;min-width:200px;border:0;font-size:16px;padding:8px;outline:none;background:transparent}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--sub)}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.07)}
+.top{display:flex;gap:12px;align-items:center}
+.ico{width:48px;height:48px;border-radius:12px;background:var(--main2);display:grid;place-items:center;font-size:26px;flex:none}
+.card h2{margin:0;font-size:19px}
+.cat{font-size:13px;color:var(--main);font-weight:600}
+.desc{margin:0;color:var(--sub);font-size:15px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;background:#f1f3f1;color:var(--sub);border-radius:6px;padding:2px 8px}
+.meta{font-size:13px;color:var(--sub)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;background:var(--main);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px}
+.btn:hover{filter:brightness(1.1)}
+.btn.line{background:#fff;color:var(--main);border:1px solid var(--main)}
+.card.soon{border-style:dashed;background:transparent;align-items:center;justify-content:center;text-align:center;color:var(--sub);min-height:200px}
+.card.soon:hover{transform:none;box-shadow:none}
+.empty{text-align:center;color:var(--sub);padding:40px 0;display:none}
+.note{margin-top:30px;background:#fff8ec;border:1px solid #f0dcb8;border-radius:12px;padding:14px 18px;font-size:14px;color:#6b5330}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:24px 20px 40px}
+</style>
 </head>
-<body style="font-family:sans-serif;padding:40px;text-align:center">
-<p>교육공무직 연차 계산기를 여는 중입니다…</p>
-<p><a href="calc.html">화면이 바뀌지 않으면 여기를 누르세요</a></p>
+<body>
+<header><div class="in">
+  <h1 id="site-title">🧰 학교 업무 도구함</h1>
+  <p id="site-sub">교육공무직·학교 행정 업무를 덜어 주는 계산기와 도구를 한곳에 모았습니다. 설치 없이 누르면 바로 열립니다.</p>
+</div></header>
+
+<div class="bar"><div class="search">
+  <span aria-hidden="true">🔍</span>
+  <input id="q" type="search" placeholder="찾는 도구 이름을 입력하세요 (예: 연차)" aria-label="도구 검색">
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">찾는 도구가 없습니다.</p>
+  <div class="note">🔒 계산에 넣은 자료는 내 컴퓨터(브라우저)에만 저장되고, 어디에도 전송되지 않습니다.</div>
+</main>
+
+<footer>학교 업무 도구함</footer>
+
+<script>
+/* ===== 도구 목록: 새 도구를 추가하려면 아래 { ... } 묶음 하나를 복사해 붙이면 됩니다 ===== */
+const TOOLS = [
+  {
+    name: "교육공무직 연차 계산기",
+    icon: "🌴",
+    cat: "복무·연차",
+    desc: "정기 연차, 1년 미만 월차, 미사용수당, 중도입사자 퇴직 정산까지 계산합니다. NEIS 근무상황목록 엑셀을 올리면 여러 명을 한 번에 계산할 수 있어요.",
+    tags: ["임금 지급 기준", "복무 관리 기준", "NEIS 엑셀"],
+    url: "calc.html",
+    version: "version.txt"           /* 최신 버전 번호를 자동으로 보여 줌 (없으면 지우기) */
+  }
+];
+/* ======================================================================== */
+
+const grid = document.getElementById('grid'), q = document.getElementById('q'), chips = document.getElementById('chips');
+let curCat = '전체';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(){
+  const k = q.value.trim().toLowerCase();
+  const list = TOOLS.filter(t => (curCat === '전체' || t.cat === curCat) &&
+    (!k || [t.name, t.desc, t.cat, ...(t.tags||[])].join(' ').toLowerCase().includes(k)));
+  grid.innerHTML = list.map((t, i) => `
+    <article class="card">
+      <div class="top"><div class="ico">${t.icon||'🔧'}</div>
+        <div><div class="cat">${esc(t.cat)}</div><h2>${esc(t.name)}</h2></div></div>
+      <p class="desc">${esc(t.desc)}</p>
+      <div class="tags">${(t.tags||[]).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>
+      <div class="meta" data-ver="${t.version ? esc(t.version) : ''}"></div>
+      <div class="btns"><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">바로 열기</a>
+        ${(t.extra||[]).map(x => `<a class="btn line" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('')}</div>
+    </article>`).join('') +
+    (!k && curCat === '전체' ? `<div class="card soon"><div style="font-size:30px">➕</div><div>새 도구를 준비하고 있어요</div></div>` : '');
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  grid.querySelectorAll('[data-ver]').forEach(el => {
+    const v = el.dataset.ver; if (!v) return;
+    fetch(v, {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(s => {
+      s = s.trim(); if (/^\d{4}\.\d{2}\.\d{2}-\d{2}$/.test(s)) el.textContent = '최신 버전 ' + s;
+    }).catch(() => {});
+  });
+}
+function drawChips(){
+  const cats = ['전체', ...new Set(TOOLS.map(t => t.cat))];
+  chips.innerHTML = cats.length > 2 ? cats.map(c => `<button class="chip${c===curCat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+}
+chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; curCat = b.dataset.c; drawChips(); render(); });
+q.addEventListener('input', render);
+drawChips(); render();
+</script>
 </body>
 </html>
